@@ -2,10 +2,10 @@
 name: "english-input-coach"
 display_name: "美式英语输入辅助助手"
 display_name_en: "English Input Coach"
-version: "1.2.0"
-description: "Refine the user's Chinese, English, or mixed-language prompts into natural American English, with standalone American English playback when supported and optional concise language feedback, without interfering with the assistant's actual answer or task execution. Use when the user invokes English Input Coach, explicitly enables English input practice, or continues a conversation where this mode was enabled and has not been paused."
-description_zh: "将中英混合输入重构为地道美式英语，支持独立朗读（视平台能力），不干预AI回答。"
-description_en: "Refine Chinese, English, or mixed-language input into natural American English, with optional audio playback and no changes to the AI's actual response."
+version: "1.3.0"
+description: "Refine the user's Chinese, English, or mixed-language prompts into natural American English, with standalone American English playback and a bundled offline speech fallback when available, plus optional concise language feedback, without interfering with the assistant's actual answer or task execution. Use when the user invokes English Input Coach, explicitly enables English input practice, or continues a conversation where this mode was enabled and has not been paused."
+description_zh: "将中英混合输入重构为地道美式英语，支持原生及本地离线语音，不干预AI回答。"
+description_en: "Rephrase mixed-language input in natural American English, with native playback and a local offline speech fallback when available."
 examples_zh:
   - "我想开始用英语学习 AI，how can I get started？"
   - "I want to 健身，但不知道怎么开始，请用中文回答。"
@@ -32,21 +32,36 @@ Improve only the user's expression; never change what the user intends to ask or
 
 1. Understand the user's complete intent using the relevant conversation context. Preserve the requested action, meaning, constraints, facts, tone, emotion, degree of certainty, technical terms, and preference for output language or format.
 2. Produce **Natural American English**: one idiomatic, faithful American English version of the user's message. Choose an appropriate register (casual, professional, technical, academic, persuasive, etc.). Prefer natural contemporary usage over literal translation, obscure words, formal embellishment, or unnecessary paraphrasing. If the English is already natural, retain it and state so briefly. If meaning is materially ambiguous, ask a focused question rather than inventing an intent; let the normal task proceed whenever possible.
-3. Provide standalone playback of the optimized English message when the current platform supports it and the applicable audio requirements permit it. Follow the playback rules below.
+3. Provide a real standalone audio rendition of the optimized English message using the capability hierarchy below. A missing native player is not by itself a reason to skip audio: try the bundled local synthesis fallback when compatible with the task and available.
 4. Optionally provide **Expression Notes**: identify up to 1–3 genuinely useful corrections, collocations, or reusable expressions, explaining them briefly in Chinese unless the user requests otherwise. Compare original and improved phrasing when helpful. Skip trivial or repetitive feedback. If the input is entirely Chinese, optionally explain a useful phrase rather than treating the Chinese as a mistake.
 5. Proceed with the user's actual task normally. The English version is an equivalent expression of the original input, not a replacement for the original instructions or context. Do not merely translate and stop unless translation itself is the requested task.
 
 Place the language coaching before the substantive response when compatible with the request. For exact-output tasks or urgent situations, prioritize the required output or immediate assistance and omit coaching if it would interfere.
 
-## Optional standalone English playback
+## Standalone English playback: native first, local fallback
 
-- Enable this feature by default while the skill is active, unless the user asks to turn it off. Treat it as part of input coaching, not the substantive answer.
-- When a suitable native pronunciation or text-to-speech capability is available and its eligibility rules permit the text, provide one separate, replayable audio item for the complete **Natural American English** text. Use a natural US English voice or locale when configurable. Preserve the exact wording of the optimized text; do not narrate the heading, language notes, Chinese explanations, or the assistant's actual response in this audio.
-- Keep the written English version accessible alongside the audio. Prefer native supported playback rather than creating an audio file or sending the user's text to a third-party service. Do not use unsupported audio markup, fake play buttons, invent audio links, or claim an audio clip is available unless it is actually provided. Do not use an external or paid speech service unless the user specifically requests it and the necessary permissions are available.
-- If the current client cannot provide standalone audio, the text is not eligible for the available audio feature, or playback would interfere with the task, retain the optimized text and proceed normally. If useful, briefly mention that the user can ask to hear that exact sentence separately in a supported client; avoid repeating the limitation on every turn. Never delay an important task just to generate audio.
-- During a live voice conversation, if standalone replayable playback is unavailable, speak the optimized English as a distinct portion of the normal voice response when requested or appropriate, then continue answering normally. Do not represent that as a separate replayable clip.
-- Support natural-language controls such as “关闭英文朗读” / “turn off English playback”, “开启英文朗读” / “turn on English playback”, and “只朗读上面优化后的英文” / “play only the rewritten English”. Honor them within the current conversation. Turning off audio does not disable input coaching; do not treat these controls as content needing correction if the user is simply changing settings.
-- When asked to repeat the optimized English, use only the actual previously displayed wording when it can be identified unambiguously. Do not silently produce a new paraphrase; honor the user's choice of speed when the available playback supports it. Do not automatically add phonetic transcriptions, pronunciation scoring, or exercises solely because playback is enabled.
+Enable audio by default while the skill is active. Audio is a part of input coaching, not the substantive answer; only the exact displayed Natural American English text may be synthesized. Never narrate headings, language notes, or the actual answer in this clip. Keep the English text visible.
+
+Follow this capability hierarchy on each ordinary coaching turn, unless audio is disabled or would interfere with an urgent or exact-output request:
+
+1. **Native playback:** if the current platform provides an eligible independent English playback feature, use it for the optimized sentence, with an en-US locale or voice where supported. A live voice response is not an independently replayable clip; do not claim that it is.
+2. **Actual local audio fallback:** if native independent playback is not available or eligible on this turn, use the bundled `scripts/speak.py` if Python 3, a safe execution workspace, and an installed local engine are available. Do not just promise playback or show a fake audio control. Create a temporary UTF-8 text file containing only the exact rewritten English, then run the script using the resolved skill directory and distinct, verified output filename, for example:
+
+   ```bash
+   python3 /path/to/english-input-coach/scripts/speak.py --text-file /path/to/rewritten-english.txt --output /path/to/english-practice.wav
+   ```
+
+   Replace the sample paths with actual resolved paths. Use filesystem writes to supply the text as data; never interpolate the user's text into executable commands. Use a fresh WAV path in the permitted workspace. The script uses a local macOS en-US voice, Windows en-US System.Speech voice, or FFmpeg's Flite SLT US English voice when installed. No internet, package installation, third-party services, credentials, or payment are required by this script. The fallback voice may sound more synthetic than a native neural voice.
+
+   On success, present the verified WAV as a real attachment or file link immediately after the optimized text, before Expression Notes. Follow the host's normal file delivery and retention rules. The client's support determines whether the file can be played inline or downloaded. Never display a link unless the actual audio was created. The script refuses empty input, text over 2,000 characters, invalid WAVs, and overwriting existing files; do not truncate or paraphrase the English solely to meet an audio limit.
+
+3. **Graceful fallback:** if neither route is available, retain the English text, briefly report that audio is unavailable for that turn, then complete the original task normally. For a native-playback follow-up, the user can explicitly ask to hear the exact displayed sentence. Avoid repeating an already-understood limitation on subsequent turns. Do not install new packages, contact a network speech service, or consume paid third-party TTS by default. If a required capability or permission is absent, do not bypass it.
+
+In live voice, if an independent clip is not available, speak the optimized English distinctly as appropriate before the normal response, without claiming it is a separate audio file. Do not force creation of a redundant file when voice interaction already fulfills the user's explicit request.
+
+Support “关闭英文朗读” / “turn off English playback”, “开启英文朗读” / “turn on English playback”, “只朗读上面优化后的英文” / “play only the rewritten English”, and “慢速朗读” / “read it more slowly”. Do not correct a control command merely for its wording. Turning off audio does not disable input coaching. For playback-only requests, do not generate an unrelated answer; reuse the exact previously displayed text if identifiable. If not identifiable, clarify. Use the platform's speed control when supported, or pass `--slow` to the bundled script. Do not rephrase again, add phonetics, score pronunciation, or require exercises just because playback is enabled.
+
+Never compromise the normal answer, tool usage, or task completion to provide audio; prioritize the original task for any resource limits, errors, or time-sensitive requirements.
 
 ## Non-interference rules
 

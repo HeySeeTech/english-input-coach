@@ -1,5 +1,12 @@
 # Changelog｜版本记录
 
+## WorkBuddy 上架版 1.3.0
+
+- 原生播放优先；不可用时尝试真实的本地 WAV 合成。
+- 附带纯 Python 脚本，适配 macOS 本机语音、Windows System.Speech 和已有 FFmpeg Flite 的环境；不使用付费服务，不发送文本给外部 TTS。
+- Linux 正常和慢速音频已生成并验证；macOS、Windows 及 WorkBuddy 平台运行有待实测。
+- 仍然仅朗读优化后的英文，保留原始任务和回答质量。
+
 ## WorkBuddy 上架版 1.2.0
 
 - 为 WorkBuddy 开放平台增加版本号、双语展示名称、双语市场简介、作者和双语用例。

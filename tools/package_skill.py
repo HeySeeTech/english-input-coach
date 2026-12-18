@@ -7,7 +7,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 FOLDER = "english-input-coach"
-FILES = ("SKILL.md", "README.md", "CHANGELOG.md")
+FILES = ("SKILL.md", "README.md", "CHANGELOG.md", "scripts/speak.py")
 
 
 def package(version: str, output_dir: Path) -> Path:
@@ -39,7 +39,7 @@ def package(version: str, output_dir: Path) -> Path:
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--version", default="1.2")
+    parser.add_argument("--version", default="1.3.0")
     parser.add_argument("--output-dir", type=Path, default=ROOT / "dist")
     args = parser.parse_args()
     print(package(args.version, args.output_dir).resolve())

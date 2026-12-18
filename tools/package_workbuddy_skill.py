@@ -9,7 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 FOLDER = "english-input-coach"
 VARIANT = ROOT / "platforms" / "workbuddy" / FOLDER
-FILES = ("SKILL.md", "README.md", "CHANGELOG.md")
+FILES = ("SKILL.md", "README.md", "CHANGELOG.md", "scripts/speak.py")
 REQUIRED = (
     "name", "display_name", "display_name_en", "description",
     "description_zh", "description_en", "version", "author",
@@ -25,6 +25,8 @@ def package(output_dir: Path) -> Path:
     _, header, body = variant.split("---", 2)
     if body != generic.split("---", 2)[2]:
         raise ValueError("WorkBuddy instructions differ from the generic Skill; sync first.")
+    if sources["scripts/speak.py"] != (ROOT / "scripts/speak.py").read_bytes():
+        raise ValueError("WorkBuddy speech helper differs from the generic Skill; sync first.")
     fields = {}
     for key in REQUIRED:
         match = re.search(rf"^{re.escape(key)}: (.+)$", header, re.MULTILINE)
