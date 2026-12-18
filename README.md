@@ -175,7 +175,28 @@ Skill 在明确启用后，设计为在当前对话中持续生效，直至暂�
 兼容性说明：核心技能已在 ChatGPT 中完成安装和语音增强版更新，并通过配置校验。首次升级后的自动音频、Live 模式及 WorkBuddy 等第三方平台的导入与运行效果尚未逐一验证。
 
 
-## 8. 源码与维护
+## 8. WorkBuddy 开放平台上架专用版
+
+WorkBuddy 技能市场上架与普通本地导入的要求不同，专用包补充了平台要求的版本号、双语展示名、双语描述、作者和可选双语使用示例。
+
+| 上架材料 | 下载或查看 |
+| --- | --- |
+| 专用 ZIP（V1.2.0） | [下载 WorkBuddy 专用技能包](dist/english-input-coach-workbuddy-v1.2.0.zip) |
+| 技能头像（512×512 px，PNG，低于 500 KB） | [下载头像](assets/english-input-coach-avatar-512.png) |
+| 专用 Skill 源文件 | [SKILL.md](platforms/workbuddy/english-input-coach/SKILL.md) |
+| 专用使用说明 | [README.md](platforms/workbuddy/english-input-coach/README.md) |
+
+在 [WorkBuddy 开放平台](https://open.workbuddy.cn/docs/skill) 上传专用 ZIP，头像按界面要求另外上传。通用版根目录 `SKILL.md` 保持标准元数据，不受到 WorkBuddy 特有字段影响。发布作者使用 HeySeeTech。
+
+如需重新生成专用包：
+
+```bash
+python3 tools/package_workbuddy_skill.py
+```
+
+打包前会验证平台版核心指令仍与通用版一致；若升级了通用版，应同步专用版核心指令、版本号及说明文档。独立朗读取决于客户端支持，不代表已通过平台审核。
+
+## 9. 源码与维护
 
 GitHub：[HeySeeTech/english-input-coach](https://github.com/HeySeeTech/english-input-coach)
 
